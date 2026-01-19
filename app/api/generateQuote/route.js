@@ -1,11 +1,17 @@
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
 export async function POST(req) {
   try {
+    const apiKey = process.env.OPENAI_API_KEY;
+
+    if (!apiKey) {
+      return new Response("OpenAI API key is missing", { status: 500 });
+    }
+
+    const openai = new OpenAI({
+      apiKey,
+    });
+
     const { tone } = await req.json();
 
     const prompt = `Write a short ${tone} quote (1–2 sentences).`;
@@ -20,6 +26,7 @@ export async function POST(req) {
       quote: response.choices[0].message.content,
     });
   } catch (error) {
+    console.error(error);
     return new Response("Failed to generate quote", { status: 500 });
   }
 }
